@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Outreach Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f3ef;
+    --surface: #ffffff;
+    --border: #e2ddd6;
+    --border-strong: #c9c3b8;
+    --text: #1a1917;
+    --text-muted: #7a756d;
+    --text-faint: #b0aa9f;
+    --accent: #1a1917;
+
+    --stage-1-bg: #f0ede8; --stage-1-txt: #5a5550; --stage-1-dot: #b0a898;
+    --stage-2-bg: #ddeaf8; --stage-2-txt: #1a4a80; --stage-2-dot: #4a8fd4;
+    --stage-3-bg: #fff0d4; --stage-3-txt: #7a4500; --stage-3-dot: #e89020;
+    --stage-4-bg: #d8f2e6; --stage-4-txt: #0d5c35; --stage-4-dot: #22a362;
+    --stage-5-bg: #fde8e0; --stage-5-txt: #7a2010; --stage-5-dot: #e04020;
+    --stage-6-bg: #ebe4fb; --stage-6-txt: #3d1a80; --stage-6-dot: #7c48d4;
+    --stage-7-bg: #1a1917; --stage-7-txt: #f5f3ef; --stage-7-dot: #1a1917;
+
+    --type-hiring-bg: #ddeaf8; --type-hiring-txt: #1a4a80;
+    --type-recruiter-bg: #d8f2e6; --type-recruiter-txt: #0d5c35;
+    --type-engineer-bg: #fff0d4; --type-engineer-txt: #7a4500;
+    --type-decision-bg: #ebe4fb; --type-decision-txt: #3d1a80;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+  }
+
+  .logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+
+  .logo span { color: var(--text-muted); }
+
+  .header-right {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-faint);
+    letter-spacing: 0.05em;
+  }
+
+  main { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 14px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-lbl {
+    font-size: 11px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .stat-card.highlight .stat-num { color: #1a4a80; }
+  .stat-card.interview-stat .stat-num { color: #0d5c35; font-size: 32px; }
+
+  .add-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 24px;
+  }
+
+  .add-panel h2 {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 14px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .form-row2 {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+
+  .field label {
+    font-size: 11px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  input, select, textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 11px;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--border-strong);
+    background: #fff;
+  }
+
+  select { cursor: pointer; }
+
+  button.primary {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    background: var(--text);
+    color: var(--bg);
+    border: none;
+    border-radius: 7px;
+    padding: 8px 18px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+    height: 36px;
+    align-self: end;
+  }
+
+  button.primary:hover { opacity: 0.85; }
+
+  .filters {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-lbl {
+    font-size: 11px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-right: 2px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .fbtn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.12s;
+  }
+
+  .fbtn:hover { border-color: var(--border-strong); color: var(--text); }
+  .fbtn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  .contact-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .contact-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .contact-card:hover { border-color: var(--border-strong); }
+
+  .card-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+  }
+
+  .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px; font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .card-info { flex: 1; min-width: 0; }
+
+  .card-name {
+    font-size: 14px; font-weight: 500;
+    color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .card-name a {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--text-faint);
+    text-decoration: none; letter-spacing: 0.04em;
+  }
+  .card-name a:hover { color: var(--text-muted); }
+
+  .card-sub {
+    font-size: 12px; color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .card-right {
+    display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+  }
+
+  .type-tag {
+    font-size: 11px; font-weight: 500;
+    padding: 3px 9px; border-radius: 99px;
+  }
+
+  .status-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; font-weight: 500;
+    padding: 4px 10px; border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .date-txt {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--text-faint);
+    white-space: nowrap;
+  }
+
+  .card-stages {
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex; gap: 5px; flex-wrap: wrap; align-items: center;
+  }
+
+  .stage-lbl {
+    font-size: 11px; color: var(--text-faint);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    font-family: 'DM Mono', monospace;
+    margin-right: 4px;
+  }
+
+  .sbtn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.12s;
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  .sbtn:hover { border-color: var(--border-strong); color: var(--text); }
+
+  .sbtn .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .sbtn.active { font-weight: 500; }
+
+  .del-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--text-faint);
+    background: none; border: none; cursor: pointer;
+    margin-left: auto; padding: 4px 8px;
+    border-radius: 5px; letter-spacing: 0.04em;
+    transition: color 0.12s, background 0.12s;
+  }
+
+  .del-btn:hover { color: #c0392b; background: #fde8e0; }
+
+  .card-note {
+    padding: 0 16px 12px;
+  }
+
+  .note-inp {
+    width: 100%;
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 11px;
+    resize: none;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.5;
+    min-height: 32px;
+    overflow: hidden;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-faint);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--text);
+    transition: width 0.3s ease;
+  }
+
+  @media (max-width: 640px) {
+    main { padding: 16px; }
+    .form-grid { grid-template-columns: 1fr 1fr; }
+    .stats-row { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">outreach<span>.tracker</span></div>
+  <div class="header-right" id="header-date"></div>
+</header>
+
+<main>
+  <div class="stats-row" id="stats"></div>
+
+  <div class="add-panel">
+    <h2>Add contact</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label>Full name</label>
+        <input type="text" id="inp-name" placeholder="e.g. Sarah Chen">
+      </div>
+      <div class="field">
+        <label>Role / title</label>
+        <input type="text" id="inp-role" placeholder="e.g. Hiring Manager">
+      </div>
+      <div class="field">
+        <label>Company</label>
+        <input type="text" id="inp-company" placeholder="e.g. GHD">
+      </div>
+      <div class="field">
+        <label>Type</label>
+        <select id="inp-type">
+          <option value="hiring">Hiring manager</option>
+          <option value="recruiter">Recruiter / HR</option>
+          <option value="engineer">Engineer / employee</option>
+          <option value="decision">Decision maker</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row2">
+      <div class="field">
+        <label>LinkedIn URL (optional)</label>
+        <input type="url" id="inp-li" placeholder="https://linkedin.com/in/...">
+      </div>
+      <button class="primary" onclick="addContact()">+ Add contact</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <span class="filter-lbl">Filter</span>
+    <button class="fbtn active" onclick="setFilter(this,'all')">All</button>
+    <button class="fbtn" onclick="setFilter(this,'connected')">Step 1 sent</button>
+    <button class="fbtn" onclick="setFilter(this,'accepted')">Accepted</button>
+    <button class="fbtn" onclick="setFilter(this,'step2')">Step 2 sent</button>
+    <button class="fbtn" onclick="setFilter(this,'replied')">Replied</button>
+    <button class="fbtn" onclick="setFilter(this,'looping')">Looping</button>
+    <button class="fbtn" onclick="setFilter(this,'trident')">Trident</button>
+    <button class="fbtn" onclick="setFilter(this,'interview')">Interview</button>
+  </div>
+
+  <div class="contact-list" id="list"></div>
+</main>
+
+<script>
+const STAGES = [
+  { key:'connected', label:'Step 1 sent',  dot:'var(--stage-1-dot)', bg:'var(--stage-1-bg)', txt:'var(--stage-1-txt)' },
+  { key:'accepted',  label:'Accepted',     dot:'var(--stage-2-dot)', bg:'var(--stage-2-bg)', txt:'var(--stage-2-txt)' },
+  { key:'step2',     label:'Step 2 sent',  dot:'var(--stage-3-dot)', bg:'var(--stage-3-bg)', txt:'var(--stage-3-txt)' },
+  { key:'replied',   label:'Replied',      dot:'var(--stage-4-dot)', bg:'var(--stage-4-bg)', txt:'var(--stage-4-txt)' },
+  { key:'looping',   label:'Looping',      dot:'var(--stage-5-dot)', bg:'var(--stage-5-bg)', txt:'var(--stage-5-txt)' },
+  { key:'trident',   label:'Trident',      dot:'var(--stage-6-dot)', bg:'var(--stage-6-bg)', txt:'var(--stage-6-txt)' },
+  { key:'interview', label:'Interview',    dot:'var(--stage-7-dot)', bg:'var(--stage-7-bg)', txt:'var(--stage-7-txt)' },
+];
+
+const TYPE_META = {
+  hiring:   { label:'Hiring manager',    bg:'var(--type-hiring-bg)',   txt:'var(--type-hiring-txt)' },
+  recruiter:{ label:'Recruiter / HR',    bg:'var(--type-recruiter-bg)',txt:'var(--type-recruiter-txt)' },
+  engineer: { label:'Engineer / employee',bg:'var(--type-engineer-bg)',txt:'var(--type-engineer-txt)' },
+  decision: { label:'Decision maker',    bg:'var(--type-decision-bg)', txt:'var(--type-decision-txt)' },
+};
+
+let contacts = [];
+let activeFilter = 'all';
+
+function load() {
+  try {
+    const raw = localStorage.getItem('outreach-contacts-v2');
+    if (raw) contacts = JSON.parse(raw);
+  } catch(e) { contacts = []; }
+  render();
+}
+
+function save() {
+  try { localStorage.setItem('outreach-contacts-v2', JSON.stringify(contacts)); } catch(e) {}
+}
+
+function initials(name) {
+  return name.split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase() || '??';
+}
+
+function addContact() {
+  const name    = document.getElementById('inp-name').value.trim();
+  const role    = document.getElementById('inp-role').value.trim();
+  const company = document.getElementById('inp-company').value.trim();
+  const type    = document.getElementById('inp-type').value;
+  const li      = document.getElementById('inp-li').value.trim();
+  if (!name) { document.getElementById('inp-name').focus(); return; }
+  contacts.unshift({
+    id: Date.now(),
+    name, role, company, type, li,
+    stage: 'connected',
+    note: '',
+    date: new Date().toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'2-digit'})
+  });
+  save();
+  ['inp-name','inp-role','inp-company','inp-li'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('inp-name').focus();
+  render();
+}
+
+function setStage(id, stage) {
+  const c = contacts.find(x=>x.id===id);
+  if (c) { c.stage = stage; save(); render(); }
+}
+
+function deleteContact(id) {
+  if (!confirm('Remove this contact?')) return;
+  contacts = contacts.filter(x=>x.id!==id);
+  save(); render();
+}
+
+function updateNote(id, val) {
+  const c = contacts.find(x=>x.id===id);
+  if (c) { c.note = val; save(); }
+}
+
+function setFilter(btn, f) {
+  activeFilter = f;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 'px';
+}
+
+function stageIndex(key) {
+  return STAGES.findIndex(s=>s.key===key);
+}
+
+function render() {
+  const now = new Date();
+  document.getElementById('header-date').textContent =
+    now.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).toUpperCase();
+
+  const total = contacts.length;
+  const accepted = contacts.filter(c=>stageIndex(c.stage)>=1).length;
+  const replied  = contacts.filter(c=>stageIndex(c.stage)>=3).length;
+  const trident  = contacts.filter(c=>stageIndex(c.stage)>=5).length;
+  const interview= contacts.filter(c=>c.stage==='interview').length;
+  const convRate = total ? Math.round((interview/total)*100) : 0;
+
+  document.getElementById('stats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-num">${total}</div>
+      <div class="stat-lbl">Total</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    </div>
+    <div class="stat-card highlight">
+      <div class="stat-num">${accepted}</div>
+      <div class="stat-lbl">Accepted</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${total?Math.round(accepted/total*100):0}%;background:#4a8fd4"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">${replied}</div>
+      <div class="stat-lbl">Replied</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${total?Math.round(replied/total*100):0}%;background:#22a362"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">${trident}</div>
+      <div class="stat-lbl">Trident</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${total?Math.round(trident/total*100):0}%;background:#7c48d4"></div></div>
+    </div>
+    <div class="stat-card interview-stat">
+      <div class="stat-num">${interview}</div>
+      <div class="stat-lbl">Interviews</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${convRate}%;background:#1a1917"></div></div>
+    </div>
+  `;
+
+  const filtered = activeFilter==='all' ? contacts : contacts.filter(c=>c.stage===activeFilter);
+  const list = document.getElementById('list');
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state">${contacts.length===0?'no contacts yet — add your first outreach above':'no contacts in this stage'}</div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(c => {
+    const tm = TYPE_META[c.type] || TYPE_META.hiring;
+    const stage = STAGES.find(s=>s.key===c.stage) || STAGES[0];
+    const stageBtns = STAGES.map(s=>`
+      <button class="sbtn${c.stage===s.key?' active':''}"
+        style="${c.stage===s.key?`background:${s.bg};color:${s.txt};border-color:transparent`:''}"
+        onclick="setStage(${c.id},'${s.key}')">
+        <span class="dot" style="background:${s.dot}"></span>${s.label}
+      </button>
+    `).join('');
+
+    const liLink = c.li ? `<a href="${c.li}" target="_blank">↗ linkedin</a>` : '';
+
+    return `
+      <div class="contact-card">
+        <div class="card-main">
+          <div class="avatar" style="background:${tm.bg};color:${tm.txt}">${initials(c.name)}</div>
+          <div class="card-info">
+            <div class="card-name">
+              ${c.name} ${liLink}
+              <span class="type-tag" style="background:${tm.bg};color:${tm.txt}">${tm.label}</span>
+            </div>
+            <div class="card-sub">${[c.role,c.company].filter(Boolean).join(' · ') || '—'}</div>
+          </div>
+          <div class="card-right">
+            <span class="date-txt">${c.date}</span>
+            <span class="status-badge" style="background:${stage.bg};color:${stage.txt}">${stage.label}</span>
+          </div>
+        </div>
+        <div class="card-stages">
+          <span class="stage-lbl">Stage</span>
+          ${stageBtns}
+          <button class="del-btn" onclick="deleteContact(${c.id})">remove</button>
+        </div>
+        <div class="card-note">
+          <textarea class="note-inp" rows="1" placeholder="Add a note..."
+            oninput="updateNote(${c.id},this.value);autoResize(this)"
+            onfocus="autoResize(this)"
+          >${c.note}</textarea>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.querySelectorAll('.note-inp').forEach(el => {
+    if (el.value) autoResize(el);
+  });
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey||e.ctrlKey) && e.key==='Enter') addContact();
+});
+
+load();
+</script>
+</body>
+</html>
